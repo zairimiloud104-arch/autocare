@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d47a1">
+<title>AutoCare</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AutoCare">
+<style>
+:root{--blue:#0d47a1;--blue2:#1976d2;--bg:#f3f6fb;--ink:#17243a;--muted:#64748b;--line:#dbe3ef;--white:#fff;--red:#b42318;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,"Noto Sans",sans-serif}
+header{background:linear-gradient(120deg,var(--blue),#1565c0);color:white;padding:18px max(16px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:25px}header small{opacity:.85}.wrap{max-width:1120px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
+button.secondary{background:#e7eef8;color:var(--blue)}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
+nav button{background:white;color:var(--blue);border:1px solid var(--line)}nav button.active{background:var(--blue);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #1b36500a}
+h2{font-size:20px;margin:0 0 12px;color:var(--blue)}h3{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:700;color:#34445d;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:var(--ink);font:inherit}
+textarea{min-height:75px}form .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.metric{font-size:25px;font-weight:800;color:var(--blue)}.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#42526b;background:#f7f9fc}
+.tablewrap{overflow:auto}.pill{display:inline-block;border-radius:30px;padding:3px 9px;background:#e8f1ff;color:var(--blue);font-size:12px;font-weight:700}.warn{color:#a15c00}.bad{color:var(--red)}.good{color:var(--green)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}.row .grow{flex:1 1 200px}
+.hidden{display:none!important}.rtl{direction:rtl;text-align:right}.empty{padding:20px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+@media(max-width:600px){header h1{font-size:21px}.wrap{padding:10px}th,td{padding:7px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div><h1>🚗 AutoCare</h1><small id="subtitle">Gestion et suivi de votre véhicule</small></div><div class="row"><span id="saveState">● Enregistré sur cet appareil</span><select id="language" style="width:auto"><option value="fr">Français</option><option value="ar">العربية</option></select></div></header>
+<div class="wrap">
+<nav id="nav">
+<button data-page="home" class="active">Accueil</button><button data-page="cars">Mes véhicules</button><button data-page="maintenance">Entretiens</button><button data-page="alerts">Alertes</button><button data-page="fuel">Carburant</button><button data-page="settings">Sauvegarde</button>
+</nav>
+<main>
+<section id="home" class="page">
+<div class="card"><div class="row" style="justify-content:space-between"><div><h2 id="homeTitle">Tableau de bord</h2><div id="currentCar" class="muted"></div></div><div style="min-width:180px"><label id="chooseCarLabel">Véhicule affiché</label><select id="homeCar"></select></div></div></div>
+<div class="grid">
+<div class="card"><div class="muted" id="kmLabel">Kilométrage actuel</div><div class="metric" id="dashKm">—</div></div>
+<div class="card"><div class="muted" id="maintLabel">Entretiens enregistrés</div><div class="metric" id="dashMaint">0</div></div>
+<div class="card"><div class="muted" id="alertLabel">Alertes à vérifier</div><div class="metric" id="dashAlerts">0</div></div>
+<div class="card"><div class="muted" id="fuelLabel">Consommation moyenne</div><div class="metric" id="dashFuel">—</div><div class="muted">L/100 km</div></div>
+</div>
+<div class="card"><h2 id="nextTitle">Prochaines échéances</h2><div id="homeAlerts"></div></div>
+</section>
+<section id="cars" class="page hidden">
+<div class="card"><h2 id="carsTitle">Mes véhicules</h2><div id="carList"></div></div>
+<div class="card"><h2 id="addCarTitle">Ajouter / modifier un véhicule</h2>
+<form id="carForm"><input type="hidden" id="carId"><div class="grid">
+<div><label id="makeLabel">Marque et modèle</label><input id="carName" required placeholder="Citroën Berlingo 2018"></div>
+<div><label id="engineLabel">Motorisation</label><input id="carEngine" placeholder="1.6 HDi"></div>
+<div><label id="regLabel">Immatriculation (facultatif)</label><input id="carReg"></div>
+<div><label id="carKmLabel">Kilométrage actuel (km)</label><input id="carKm" type="number" min="0" required></div>
+<div><label id="carDateLabel">Date de relevé</label><input id="carDate" type="date"></div>
+</div><div class="actions"><button id="saveCar">Enregistrer le véhicule</button><button type="button" class="secondary" id="cancelCar">Annuler</button></div></form></div>
+</section>
+<section id="maintenance" class="page hidden">
+<div class="card"><h2 id="maintTitle">Enregistrer un entretien</h2><form id="maintForm"><input type="hidden" id="maintId">
+<div class="grid">
+<div><label id="partLabel">Pièce / opération (français)</label><input id="part" list="partsList" required placeholder="Filtre à huile"><datalist id="partsList"></datalist></div>
+<div><label id="brandLabel">Marque / référence</label><input id="brand" placeholder="Marque et référence"></div>
+<div><label id="dateLabel">Date</label><input id="maintDate" type="date" required></div>
+<div><label id="maintKmLabel">Kilométrage (km)</label><input id="maintKm" type="number" min="0" required></div>
+<div><label id="partPriceLabel">Prix de la pièce (DA)</label><input id="partPrice" type="number" min="0" step="0.01" value="0"></div>
+<div><label id="labourLabel">Main-d'œuvre (DA)</label><input id="labour" type="number" min="0" step="0.01" value="0"></div>
+<div><label id="nextKmLabel">Prochain entretien à (km, facultatif)</label><input id="nextKm" type="number" min="0"></div>
+<div><label id="nextDateLabel">Prochaine date (facultatif)</label><input id="nextDate" type="date"></div>
+</div><div><label id="notesLabel">Notes</label><textarea id="notes"></textarea></div>
+<div class="actions"><button id="saveMaint">Enregistrer l'entretien</button><button type="button" class="secondary" id="cancelMaint">Annuler</button></div></form></div>
+<div class="card"><h2 id="historyTitle">Historique des entretiens</h2><div id="maintList"></div></div>
+</section>
+<section id="alerts" class="page hidden"><div class="card"><h2 id="alertsTitle">Alertes d'entretien</h2><div id="alertList"></div></div></section>
+<section id="fuel" class="page hidden">
+<div class="card"><h2 id="fuelTitle">Suivi du carburant</h2><form id="fuelForm"><div class="grid">
+<div><label id="fuelDateLabel">Date</label><input id="fuelDate" type="date" required></div>
+<div><label id="fuelKmLabel">Kilométrage (km)</label><input id="fuelKm" type="number" min="0" required></div>
+<div><label id="litresLabel">Quantité (litres)</label><input id="litres" type="number" min="0" step="0.01" required></div>
+<div><label id="priceLabel">Prix du litre (DA)</label><input id="litrePrice" type="number" min="0" step="0.01" required></div>
+</div><div class="actions"><button id="saveFuel">Ajouter le plein</button></div></form></div>
+<div class="card"><h2 id="fuelHistoryTitle">Historique carburant</h2><div id="fuelList"></div></div></section>
+<section id="settings" class="page hidden">
+<div class="card"><h2 id="backupTitle">Sauvegarde et transfert</h2><p id="backupInfo">Les données sont enregistrées localement sur cet appareil. Exportez régulièrement une copie JSON et importez-la sur un autre appareil.</p>
+<div class="row"><button id="exportBtn">Exporter la sauvegarde</button><label class="btn secondary" for="importFile" style="cursor:pointer">Importer une sauvegarde</label><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div></div>
+<div class="card"><h2 id="driveTitle">Synchronisation Google Drive</h2><p id="driveInfo">La synchronisation automatique nécessite un identifiant OAuth Client ID créé dans Google Cloud et l'activation de Google Drive API. Le mode hors connexion local reste disponible.</p>
+<div class="grid"><div><label>Google OAuth Client ID</label><input id="clientId" placeholder="xxxx.apps.googleusercontent.com"></div><div><label>État Google Drive</label><input id="driveStatus" readonly value="Non connecté"></div></div>
+<div class="actions"><button id="connectDrive">Connecter Google Drive</button><button class="secondary" id="syncDrive" disabled>Synchroniser maintenant</button><button class="secondary" id="disconnectDrive">Déconnecter</button></div><p class="muted" id="driveNote">Après configuration, AutoCare tente une synchronisation lors du retour d'Internet et périodiquement lorsque l'application est ouverte. Gardez aussi une sauvegarde exportée.</p></div>
+<div class="card"><h2 id="dataTitle">Gestion des données</h2><button class="danger" id="resetBtn">Effacer toutes les données de cet appareil</button></div>
+</section>
+</main><footer>AutoCare — données conservées sur votre appareil. Faites des sauvegardes régulières.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const defaultData={cars:[{id:"berlingo",name:"Citroën Berlingo 2018",engine:"1.6 HDi",reg:"",km:400000,kmDate:today()}],maintenance:[],fuel:[],parts:["Filtre à huile","Filtre à air","Filtre à carburant","Filtre habitacle","Huile moteur","Plaquettes de frein avant","Plaquettes de frein arrière","Disques de frein","Kit de distribution","Pompe à eau","Courroie accessoires","Silent-blocs de barre stabilisatrice avant","Amortisseurs avant","Amortisseurs arrière","Pneus","Batterie","Liquide de refroidissement","Liquide de frein","Embrayage","Bougies de préchauffage"],activeCar:"berlingo"};
+let data;try{data=JSON.parse(localStorage.getItem("autocare_data"))||defaultData}catch(e){data=defaultData}
+let lang=localStorage.getItem("autocare_lang")||"fr", tokenClient=null, accessToken=null, driveFileId=null;
+const tr={
+fr:{subtitle:"Gestion et suivi de votre véhicule",home:"Accueil",cars:"Mes véhicules",maintenance:"Entretiens",alerts:"Alertes",fuel:"Carburant",settings:"Sauvegarde",homeTitle:"Tableau de bord",choose:"Véhicule affiché",km:"Kilométrage actuel",maint:"Entretiens enregistrés",alert:"Alertes à vérifier",fuelmetric:"Consommation moyenne",next:"Prochaines échéances",carsTitle:"Mes véhicules",addCar:"Ajouter / modifier un véhicule",make:"Marque et modèle",engine:"Motorisation",reg:"Immatriculation (facultatif)",carKm:"Kilométrage actuel (km)",carDate:"Date de relevé",saveCar:"Enregistrer le véhicule",maintTitle:"Enregistrer un entretien",part:"Pièce / opération (français)",brand:"Marque / référence",date:"Date",maintKm:"Kilométrage (km)",partPrice:"Prix de la pièce (DA)",labour:"Main-d'œuvre (DA)",nextKm:"Prochain entretien à (km, facultatif)",nextDate:"Prochaine date (facultatif)",notes:"Notes",history:"Historique des entretiens",alertsTitle:"Alertes d'entretien",fuelTitle:"Suivi du carburant",litres:"Quantité (litres)",price:"Prix du litre (DA)",fuelHistory:"Historique carburant",backup:"Sauvegarde et transfert",backupInfo:"Les données sont enregistrées localement sur cet appareil. Exportez régulièrement une copie JSON et importez-la sur un autre appareil.",drive:"Synchronisation Google Drive",driveInfo:"La synchronisation automatique nécessite un identifiant OAuth Client ID créé dans Google Cloud et l'activation de Google Drive API. Le mode hors connexion local reste disponible.",data:"Gestion des données",saved:"Enregistré sur cet appareil",empty:"Aucun enregistrement.",edit:"Modifier",del:"Supprimer",total:"Total",consumption:"Consommation",cost:"Coût",connect:"Connecter Google Drive",connected:"Connecté",notconnected:"Non connecté",cancel:"Annuler"},
+ar:{subtitle:"إدارة ومتابعة صيانة سيارتك",home:"الرئيسية",cars:"سياراتي",maintenance:"الصيانة",alerts:"التنبيهات",fuel:"الوقود",settings:"النسخ والمزامنة",homeTitle:"لوحة القيادة",choose:"السيارة المعروضة",km:"الكيلومترات الحالية",maint:"عمليات الصيانة المسجلة",alert:"تنبيهات تستحق المتابعة",fuelmetric:"معدل الاستهلاك",next:"المواعيد القادمة",carsTitle:"سياراتي",addCar:"إضافة / تعديل سيارة",make:"العلامة والطراز",engine:"المحرك",reg:"رقم التسجيل (اختياري)",carKm:"الكيلومترات الحالية",carDate:"تاريخ تسجيل العداد",saveCar:"حفظ السيارة",maintTitle:"تسجيل عملية صيانة",part:"القطعة / العملية (بالفرنسية)",brand:"العلامة / المرجع",date:"التاريخ",maintKm:"الكيلومترات",partPrice:"ثمن القطعة (دج)",labour:"أجرة اليد العاملة (دج)",nextKm:"الصيانة القادمة عند (كم، اختياري)",nextDate:"تاريخ الصيانة القادمة (اختياري)",notes:"ملاحظات",history:"سجل الصيانة",alertsTitle:"تنبيهات الصيانة",fuelTitle:"متابعة الوقود",litres:"الكمية (لتر)",price:"سعر اللتر (دج)",fuelHistory:"سجل الوقود",backup:"النسخ الاحتياطي ونقل البيانات",backupInfo:"تحفظ البيانات على هذا الجهاز. صدّر نسخة JSON بانتظام واستوردها على الجهاز الآخر.",drive:"المزامنة مع Google Drive",driveInfo:"تتطلب المزامنة التلقائية إعداد OAuth Client ID وتفعيل Google Drive API من Google Cloud. يبقى العمل المحلي متاحاً دون إنترنت.",data:"إدارة البيانات",saved:"تم الحفظ على هذا الجهاز",empty:"لا توجد بيانات.",edit:"تعديل",del:"حذف",total:"المجموع",consumption:"الاستهلاك",cost:"التكلفة",connect:"ربط Google Drive",connected:"متصل",notconnected:"غير متصل",cancel:"إلغاء"}
+};
+const fields={subtitle:"subtitle",homeTitle:"homeTitle",chooseCarLabel:"choose",kmLabel:"km",maintLabel:"maint",alertLabel:"alert",fuelLabel:"fuelmetric",nextTitle:"next",carsTitle:"carsTitle",addCarTitle:"addCar",makeLabel:"make",engineLabel:"engine",regLabel:"reg",carKmLabel:"carKm",carDateLabel:"carDate",saveCar:"saveCar",maintTitle:"maintTitle",partLabel:"part",brandLabel:"brand",dateLabel:"date",maintKmLabel:"maintKm",partPriceLabel:"partPrice",labourLabel:"labour",nextKmLabel:"nextKm",nextDateLabel:"nextDate",notesLabel:"notes",historyTitle:"history",alertsTitle:"alertsTitle",fuelTitle:"fuelTitle",litresLabel:"litres",priceLabel:"price",fuelHistoryTitle:"fuelHistory",backupTitle:"backup",backupInfo:"backupInfo",driveTitle:"drive",driveInfo:"driveInfo",dataTitle:"data"};
+function save(){localStorage.setItem("autocare_data",JSON.stringify(data));$("saveState").textContent=tr[lang].saved;render()}
+function car(){return data.cars.find(c=>c.id===data.activeCar)||data.cars[0]}
+function money(n){return Number(n||0).toLocaleString(lang==="fr"?"fr-FR":"ar-DZ",{maximumFractionDigits:2})+" DA"}
+function dateFmt(s){return s||"—"}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("language").value=lang;Object.entries(fields).forEach(([id,k])=>{if($(id))$(id).textContent=tr[lang][k]});["home","cars","maintenance","alerts","fuel","settings"].forEach((p,i)=>{$(`nav`).querySelectorAll("button")[i].textContent=tr[lang][p]});$("saveState").textContent=tr[lang].saved;$("connectDrive").textContent=tr[lang].connect;$("cancelCar").textContent=tr[lang].cancel;$("cancelMaint").textContent=tr[lang].cancel;render()}
+function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==p));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p))}
+$("nav").addEventListener("click",e=>{let b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page)});
+$("language").onchange=e=>{lang=e.target.value;localStorage.setItem("autocare_lang",lang);applyLang()};
+function alertsFor(c){let nowKm=Number(c.km||0),nowDate=today();return data.maintenance.filter(m=>m.carId===c.id).filter(m=>(m.nextKm&&nowKm>=Number(m.nextKm)-500)||(m.nextDate&&m.nextDate<=nowDate)).map(m=>({...m,why:m.nextKm&&nowKm>=Number(m.nextKm)-500?"Kilométrage proche / atteint":"Date arrivée / dépassée"}))}
+function render(){let c=car();if(!c)return;$("homeCar").innerHTML=data.cars.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");$("homeCar").value=c.id;$("currentCar").textContent=c.name+" · "+(c.engine||"");$("dashKm").textContent=Number(c.km||0).toLocaleString()+" km";let ms=data.maintenance.filter(m=>m.carId===c.id);$("dashMaint").textContent=ms.length;$("dashAlerts").textContent=alertsFor(c).length;
+let fs=data.fuel.filter(f=>f.carId===c.id).sort((a,b)=>a.km-b.km);let consum=[];for(let i=1;i<fs.length;i++){let d=fs[i].km-fs[i-1].km;if(d>0)consum.push(fs[i].litres/d*100)}$("dashFuel").textContent=consum.length?(consum.reduce((a,b)=>a+b,0)/consum.length).toFixed(1):"—";
+$("homeAlerts").innerHTML=alertRows(alertsFor(c));$("carList").innerHTML=data.cars.length?`<div class="tablewrap"><table><tr><th>Véhicule</th><th>Km</th><th></th></tr>${data.cars.map(x=>`<tr><td>${esc(x.name)}<br><span class="muted">${esc(x.engine||"")}</span></td><td>${Number(x.km).toLocaleString()}</td><td><button class="secondary" onclick="editCar('${x.id}')">${tr[lang].edit}</button> <button class="danger" onclick="delCar('${x.id}')">${tr[lang].del}</button> <button onclick="setCar('${x.id}')">Choisir</button></td></tr>`).join("")}</table></div>`:tr[lang].empty;
+$("maintList").innerHTML=tableMaint(ms);$("alertList").innerHTML=alertRows(alertsFor(c));$("fuelList").innerHTML=tableFuel(fs);
+$("partsList").innerHTML=data.parts.map(p=>`<option value="${esc(p)}">`).join("");}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function alertRows(arr){return arr.length?`<div class="tablewrap"><table><tr><th>Opération</th><th>Échéance</th><th>État</th></tr>${arr.map(m=>`<tr><td>${esc(m.part)}</td><td>${m.nextKm?Number(m.nextKm).toLocaleString()+" km":""} ${m.nextDate||""}</td><td class="warn">${m.why||"À vérifier"}</td></tr>`).join("")}</table></div>`:`<div class="empty">${tr[lang].empty}</div>`}
+function tableMaint(ms){return ms.length?`<div class="tablewrap"><table><tr><th>Pièce / opération</th><th>Date / km</th><th>Pièce</th><th>Main-d'œuvre</th><th>Total</th><th></th></tr>${ms.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<tr><td>${esc(m.part)}<br><span class="muted">${esc(m.brand||"")}</span></td><td>${m.date}<br>${Number(m.km).toLocaleString()} km</td><td>${money(m.partPrice)}</td><td>${money(m.labour)}</td><td><b>${money(Number(m.partPrice)+Number(m.labour))}</b></td><td><button class="secondary" onclick="editMaint('${m.id}')">${tr[lang].edit}</button> <button class="danger" onclick="delMaint('${m.id}')">${tr[lang].del}</button></td></tr>`).join("")}</table></div>`:tr[lang].empty}
+function tableFuel(fs){return fs.length?`<div class="tablewrap"><table><tr><th>Date</th><th>Km</th><th>Litres</th><th>Prix/L</th><th>Coût</th><th>Consommation</th><th></th></tr>${fs.map((f,i)=>{let prev=fs[i-1],con=prev&&f.km>prev.km?(f.litres/(f.km-prev.km)*100).toFixed(2)+" L/100 km":"—";return `<tr><td>${f.date}</td><td>${Number(f.km).toLocaleString()}</td><td>${f.litres}</td><td>${money(f.price)}</td><td>${money(f.litres*f.price)}</td><td>${con}</td><td><button class="danger" onclick="delFuel('${f.id}')">${tr[lang].del}</button></td></tr>`}).join("")}</table></div>`:tr[lang].empty}
+$("homeCar").onchange=e=>{data.activeCar=e.target.value;save()};
+$("carForm").onsubmit=e=>{e.preventDefault();let id=$("carId").value||uid(),obj={id,name:$("carName").value.trim(),engine:$("carEngine").value.trim(),reg:$("carReg").value.trim(),km:Number($("carKm").value),kmDate:$("carDate").value||today()};let i=data.cars.findIndex(c=>c.id===id);if(i>=0)data.cars[i]=obj;else data.cars.push(obj);data.activeCar=id;e.target.reset();$("carId").value="";save()};
+function editCar(id){let c=data.cars.find(x=>x.id===id);$("carId").value=id;$("carName").value=c.name;$("carEngine").value=c.engine;$("carReg").value=c.reg;$("carKm").value=c.km;$("carDate").value=c.kmDate;showPage("cars")}
+function delCar(id){if(data.cars.length<2)return alert("Conservez au moins un véhicule.");if(confirm("Supprimer ce véhicule et ses données associées ?")){data.cars=data.cars.filter(c=>c.id!==id);data.maintenance=data.maintenance.filter(m=>m.carId!==id);data.fuel=data.fuel.filter(f=>f.carId!==id);data.activeCar=data.cars[0].id;save()}}
+function setCar(id){data.activeCar=id;save();showPage("home")}
+$("cancelCar").onclick=()=>{$("carForm").reset();$("carId").value=""};
+$("maintForm").onsubmit=e=>{e.preventDefault();let id=$("maintId").value||uid(),part=$("part").value.trim();if(part&&!data.parts.some(p=>p.toLowerCase()===part.toLowerCase()))data.parts.push(part);let obj={id,carId:car().id,part,brand:$("brand").value,date:$("maintDate").value,km:Number($("maintKm").value),partPrice:Number($("partPrice").value||0),labour:Number($("labour").value||0),nextKm:$("nextKm").value?Number($("nextKm").value):null,nextDate:$("nextDate").value||null,notes:$("notes").value};let i=data.maintenance.findIndex(m=>m.id===id);if(i>=0)data.maintenance[i]=obj;else data.maintenance.push(obj);e.target.reset();$("maintId").value="";save()};
+function editMaint(id){let m=data.maintenance.find(x=>x.id===id);$("maintId").value=id;for(let [k,id2] of Object.entries({part:"part",brand:"brand",date:"maintDate",km:"maintKm",partPrice:"partPrice",labour:"labour",nextKm:"nextKm",nextDate:"nextDate",notes:"notes"}))$(id2).value=m[k]??"";showPage("maintenance")}
+function delMaint(id){if(confirm("Supprimer cet entretien ?")){data.maintenance=data.maintenance.filter(m=>m.id!==id);save()}}
+$("cancelMaint").onclick=()=>{$("maintForm").reset();$("maintId").value=""};
+$("fuelForm").onsubmit=e=>{e.preventDefault();data.fuel.push({id:uid(),carId:car().id,date:$("fuelDate").value,km:Number($("fuelKm").value),litres:Number($("litres").value),price:Number($("litrePrice").value)});let c=car();if(Number($("fuelKm").value)>c.km)c.km=Number($("fuelKm").value);e.target.reset();save()};
+function delFuel(id){if(confirm("Supprimer ce plein ?")){data.fuel=data.fuel.filter(f=>f.id!==id);save()}}
+$("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="AutoCare-sauvegarde-"+today()+".json";a.click();URL.revokeObjectURL(a.href)};
+$("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.cars)||!Array.isArray(d.maintenance)||!Array.isArray(d.fuel))throw Error();if(confirm("Remplacer les données actuelles par cette sauvegarde ?")){data=d;save()}}catch(err){alert("Fichier de sauvegarde invalide.")}e.target.value=""};
+$("resetBtn").onclick=()=>{if(confirm("Effacer définitivement toutes les données AutoCare de cet appareil ?")){localStorage.removeItem("autocare_data");data=JSON.parse(JSON.stringify(defaultData));save()}};
+// Google Drive optional OAuth sync. Requires a Google Cloud OAuth Web Client ID and Drive API.
+function setDriveStatus(s){$("driveStatus").value=s;$("syncDrive").disabled=!accessToken}
+$("connectDrive").onclick=()=>{let id=$("clientId").value.trim();if(!id){alert("Saisissez d'abord votre OAuth Client ID Google.");return}localStorage.setItem("autocare_client_id",id);if(!window.google?.accounts?.oauth2){alert("Le service Google Identity n'est pas chargé. Connectez Internet puis rechargez la page.");return}
+tokenClient=google.accounts.oauth2.initTokenClient({client_id:id,scope:"https://www.googleapis.com/auth/drive.appdata",callback:async r=>{if(r.error){setDriveStatus("Erreur de connexion");return}accessToken=r.access_token;setDriveStatus(tr[lang].connected);await driveSync()}});tokenClient.requestAccessToken({prompt:"consent"})};
+async function driveSync(){if(!accessToken)return;try{let q=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,modifiedTime)",{headers:{Authorization:"Bearer "+accessToken}});if(!q.ok)throw Error("Drive "+q.status);let j=await q.json(),file=j.files?.find(f=>f.name==="autocare-data.json");let body=JSON.stringify(data);if(file){driveFileId=file.id;let r=await fetch("https://www.googleapis.com/upload/drive/v3/files/"+driveFileId+"?uploadType=media",{method:"PATCH",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body});if(!r.ok)throw Error("Upload "+r.status)}else{let meta=await fetch("https://www.googleapis.com/drive/v3/files",{method:"POST",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body:JSON.stringify({name:"autocare-data.json",parents:["appDataFolder"]})});if(!meta.ok)throw Error("Create "+meta.status);let f=await meta.json();driveFileId=f.id;let r=await fetch("https://www.googleapis.com/upload/drive/v3/files/"+driveFileId+"?uploadType=media",{method:"PATCH",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body});if(!r.ok)throw Error("Upload "+r.status)}setDriveStatus(tr[lang].connected+" · synchronisé");}catch(e){setDriveStatus("Erreur : "+e.message)}}
+$("syncDrive").onclick=driveSync;$("disconnectDrive").onclick=()=>{if(accessToken&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(accessToken);accessToken=null;tokenClient=null;setDriveStatus(tr[lang].notconnected)};
+window.addEventListener("online",()=>{if(accessToken)driveSync()});setInterval(()=>{if(accessToken&&navigator.onLine)driveSync()},5*60*1000);
+$("clientId").value=localStorage.getItem("autocare_client_id")||"";
+if(!document.querySelector('script[data-google]')){let s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.defer=true;s.dataset.google="1";document.head.appendChild(s)}
+$("carDate").value=today();$("maintDate").value=today();$("fuelDate").value=today();applyLang();render();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>

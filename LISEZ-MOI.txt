@@ -1,0 +1,26 @@
+AutoCare PWA — version téléphone seul
+
+IMPORTANT : pour installer une PWA sur Android, le dossier doit être publié sur une adresse HTTPS.
+Un fichier ouvert directement depuis Téléchargements (file://) ne permet pas l'installation PWA complète ni le service worker hors ligne.
+
+Contenu :
+- index.html : application AutoCare
+- manifest.webmanifest : identité et icône installable
+- sw.js : cache hors ligne
+- icons/ : icônes 192 et 512
+
+Installation sur Samsung Galaxy A70 :
+1. Publier le contenu du dossier sur un hébergement HTTPS (par exemple GitHub Pages ou un hébergement web).
+2. Sur le téléphone, ouvrir l'adresse HTTPS dans Chrome.
+3. Attendre le premier chargement complet avec Internet.
+4. Menu ⋮ de Chrome > Installer l'application (ou Ajouter à l'écran d'accueil).
+5. Ouvrir AutoCare depuis son icône. Après la première installation et le chargement initial, les fichiers de l'application sont mis en cache pour un usage hors ligne.
+
+Données :
+- Les données de saisie restent dans le stockage local du navigateur/appareil.
+- Pas de synchronisation téléphone/ordinateur ni de Google Drive nécessaire.
+- Utilisez régulièrement « Sauvegarde > Exporter la sauvegarde » et conservez le JSON dans le téléphone.
+- Ne supprimez pas les données du site / de Chrome, sinon les données locales peuvent être effacées.
+- Cette version ne synchronise pas automatiquement les données vers un autre appareil.
+
+Note : je ne peux pas installer l'application à distance sur le téléphone ni publier une adresse HTTPS sous votre compte. Le paquet PWA est prêt, mais l'étape d'hébergement HTTPS est indispensable avant l'installation.
