@@ -1,159 +1,312 @@
 <!doctype html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d47a1">
+<meta name="description" content="AutoCare : suivi de l'entretien, du carburant et des papiers de votre véhicule">
 <title>AutoCare</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AutoCare">
 <style>
-:root{--blue:#0d47a1;--blue2:#1976d2;--bg:#f3f6fb;--ink:#17243a;--muted:#64748b;--line:#dbe3ef;--white:#fff;--red:#b42318;--green:#16834a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,"Noto Sans",sans-serif}
-header{background:linear-gradient(120deg,var(--blue),#1565c0);color:white;padding:18px max(16px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:25px}header small{opacity:.85}.wrap{max-width:1120px;margin:auto;padding:16px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
-button.secondary{background:#e7eef8;color:var(--blue)}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
-nav button{background:white;color:var(--blue);border:1px solid var(--line)}nav button.active{background:var(--blue);color:white}
-.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #1b36500a}
-h2{font-size:20px;margin:0 0 12px;color:var(--blue)}h3{font-size:16px;margin:0 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-label{display:block;font-size:13px;font-weight:700;color:#34445d;margin-bottom:5px}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:var(--ink);font:inherit}
-textarea{min-height:75px}form .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.metric{font-size:25px;font-weight:800;color:var(--blue)}.muted{color:var(--muted);font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#42526b;background:#f7f9fc}
-.tablewrap{overflow:auto}.pill{display:inline-block;border-radius:30px;padding:3px 9px;background:#e8f1ff;color:var(--blue);font-size:12px;font-weight:700}.warn{color:#a15c00}.bad{color:var(--red)}.good{color:var(--green)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}.row .grow{flex:1 1 200px}
-.hidden{display:none!important}.rtl{direction:rtl;text-align:right}.empty{padding:20px;text-align:center;color:var(--muted)}
-footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
-@media(max-width:600px){header h1{font-size:21px}.wrap{padding:10px}th,td{padding:7px;font-size:13px}}
+:root{--blue:#0d47a1;--blue2:#1976d2;--bg:#f3f6fb;--ink:#17243a;--muted:#5b6b82;--line:#dbe3ef;--white:#fff;--red:#b42318;--redbg:#fdecea;--orange:#9a5b00;--orangebg:#fff4e0;--green:#16834a;--greenbg:#e6f6ec;--navh:64px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Sans",Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:linear-gradient(120deg,var(--blue),#1565c0);color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+.hwrap{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:22px;line-height:1.2}
+header small{opacity:.85;font-size:13px}
+header select{width:auto;padding:6px 8px;border-radius:8px;border:0;font-size:14px}
+.wrap{max-width:1180px;margin:auto;padding:14px}
+nav#nav{display:flex;gap:6px;flex-wrap:wrap;max-width:1180px;margin:14px auto 0;padding:0 14px}
+nav#nav button{background:#fff;color:var(--blue);border:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:9px 13px}
+nav#nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+nav#nav .ico{font-size:17px;line-height:1}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:#fff;font:inherit;font-weight:600;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button.secondary,.btn.secondary{background:#e7eef8;color:var(--blue)}
+button.danger{background:var(--red)}
+button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+button.small{min-height:34px;padding:6px 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #90caf9;outline-offset:1px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #1b36500a}
+h2{font-size:19px;margin:0 0 12px;color:var(--blue)}
+h3{font-size:16px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.metrics .card{margin:0;padding:12px}
+.metrics .card.wide{grid-column:1/-1;background:#e8f1ff;border-color:#bcd4fb}
+label{display:block;font-size:14px;font-weight:700;color:#34445d;margin-bottom:5px}
+label.inline{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+label.inline input{width:auto;min-height:0;transform:scale(1.25)}
+input,select,textarea{width:100%;padding:10px;border:1px solid #c3cfdf;border-radius:9px;background:#fff;color:var(--ink);font:inherit;min-height:44px}
+input.num,input[type=date]{direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
+textarea{min-height:70px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.metric{font-size:24px;font-weight:800;color:var(--blue);line-height:1.25;direction:ltr;unicode-bidi:isolate}
+.muted{color:var(--muted);font-size:14px}
+.hint{color:var(--muted);font-size:13px;margin-top:4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.grow{flex:1 1 200px}
+.hidden{display:none!important}
+.empty{padding:18px;text-align:center;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:#fff}
+.item .main{flex:1 1 auto;min-width:0}
+.item .title{font-weight:700}
+.item .sub{color:var(--muted);font-size:14px}
+.item .fr{display:inline-block;font-weight:500;color:var(--muted);font-size:14px}
+.item .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+.item .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.amount{font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.badge{display:inline-block;border-radius:30px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.b-over{background:var(--redbg);color:var(--red)}
+.b-soon{background:var(--orangebg);color:var(--orange)}
+.b-ok{background:var(--greenbg);color:var(--green)}
+.item.over{border-inline-start:5px solid var(--red)}
+.item.soon{border-inline-start:5px solid #e08a00}
+.item.ok{border-inline-start:5px solid var(--green)}
+.item.total{background:#e8f1ff;border-color:#bcd4fb}
+.item.over{background:#fff5f4}
+.item.soon{background:#fffaf0}
+.guide{color:#0b5394;font-size:13px;margin-top:2px}
+.chip{background:#fff;color:var(--blue);border:1px solid var(--line)}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nbadge{background:var(--red);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:0 6px;line-height:16px}
+.item.total .title,.item.total .amount{color:var(--blue)}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner.warn{background:var(--orangebg);color:#6b3f00;border:1px solid #f3cf8f}
+.banner.info{background:#e8f1ff;color:#0b3a82;border:1px solid #bcd4fb}
+.two{display:grid;grid-template-columns:1fr;gap:14px}
+.two>.card{margin:0}
+.steps{margin:6px 0 0;padding-inline-start:20px}
+.steps li{margin-bottom:4px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + 16px + env(safe-area-inset-bottom));background:#17243a;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+footer{text-align:center;color:var(--muted);padding:16px 16px 24px;font-size:13px}
+.searchbox{max-width:320px}
+/* Desktop: two columns (form beside list) */
+@media(min-width:900px){
+  .two{grid-template-columns:minmax(340px,420px) 1fr;align-items:start}
+  .metrics{grid-template-columns:repeat(4,1fr)}
+}
+/* Phone: navigation bar fixed at the bottom */
+@media(max-width:700px){
+  body{padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}
+  header h1{font-size:19px}
+  .metric{font-size:20px}
+  header small{display:none}
+  .wrap{padding:10px}
+  nav#nav{position:fixed;bottom:0;left:0;right:0;margin:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);gap:0;z-index:40;box-shadow:0 -2px 10px #0000000f}
+  nav#nav button{flex-direction:column;gap:2px;border:0;border-radius:8px;padding:5px 1px;min-height:54px;font-size:10.5px;font-weight:600;background:transparent;color:#4a5a73;line-height:1.15}
+  nav#nav button.active{background:#e8f1ff;color:var(--blue)}
+  nav#nav .ico{font-size:21px}
+  .card{padding:13px}
+  .item{flex-direction:column}
+  .item .side{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+}
+@media print{
+  header,nav,footer,form,.noprint,#toast,.banner,button{display:none!important}
+  body{background:#fff;padding:0}
+  .card{border:0;box-shadow:none;padding:0}
+  .page.hidden{display:none!important}
+  .two{display:block}
+  .item{break-inside:avoid;border:0;border-bottom:1px solid #ccc;border-radius:0}
+  #printHead{display:block!important}
+}
 </style>
 </head>
 <body>
-<header><div><h1>🚗 AutoCare</h1><small id="subtitle">Gestion et suivi de votre véhicule</small></div><div class="row"><span id="saveState">● Enregistré sur cet appareil</span><select id="language" style="width:auto"><option value="fr">Français</option><option value="ar">العربية</option></select></div></header>
-<div class="wrap">
-<nav id="nav">
-<button data-page="home" class="active">Accueil</button><button data-page="cars">Mes véhicules</button><button data-page="maintenance">Entretiens</button><button data-page="alerts">Alertes</button><button data-page="fuel">Carburant</button><button data-page="settings">Sauvegarde</button>
+<header>
+  <div class="hwrap">
+    <div><h1>🚗 AutoCare</h1><small data-i18n="subtitle"></small></div>
+    <select id="language" aria-label="Langue / اللغة"><option value="ar">العربية</option><option value="fr">Français</option></select>
+  </div>
+</header>
+
+<nav id="nav" aria-label="Menu">
+  <button data-page="home" class="active"><span class="ico">🏠</span><span data-i18n="nav_home"></span></button>
+  <button data-page="maintenance"><span class="ico">🔧</span><span data-i18n="nav_maint"></span></button>
+  <button data-page="alerts"><span class="ico">⏰</span><span data-i18n="nav_alerts"></span><span class="nbadge hidden" id="navAlertCount"></span></button>
+  <button data-page="fuel"><span class="ico">⛽</span><span data-i18n="nav_fuel"></span></button>
+  <button data-page="docs"><span class="ico">📄</span><span data-i18n="nav_docs"></span></button>
+  <button data-page="cars"><span class="ico">🚙</span><span data-i18n="nav_cars"></span></button>
+  <button data-page="backup"><span class="ico">💾</span><span data-i18n="nav_backup"></span></button>
 </nav>
+
+<div class="wrap">
+<div id="updateBanner" class="banner info hidden"><span data-i18n="update_ready"></span><button class="small" id="updateBtn" data-i18n="update_btn"></button></div>
+<div id="backupBanner" class="banner warn hidden"><span id="backupBannerText"></span><button class="small secondary" data-goto="backup" data-i18n="backup_now"></button></div>
+<div id="printHead" class="hidden"><h2>AutoCare — <span id="printCar"></span></h2></div>
+
 <main>
+<!-- HOME -->
 <section id="home" class="page">
-<div class="card"><div class="row" style="justify-content:space-between"><div><h2 id="homeTitle">Tableau de bord</h2><div id="currentCar" class="muted"></div></div><div style="min-width:180px"><label id="chooseCarLabel">Véhicule affiché</label><select id="homeCar"></select></div></div></div>
-<div class="grid">
-<div class="card"><div class="muted" id="kmLabel">Kilométrage actuel</div><div class="metric" id="dashKm">—</div></div>
-<div class="card"><div class="muted" id="maintLabel">Entretiens enregistrés</div><div class="metric" id="dashMaint">0</div></div>
-<div class="card"><div class="muted" id="alertLabel">Alertes à vérifier</div><div class="metric" id="dashAlerts">0</div></div>
-<div class="card"><div class="muted" id="fuelLabel">Consommation moyenne</div><div class="metric" id="dashFuel">—</div><div class="muted">L/100 km</div></div>
-</div>
-<div class="card"><h2 id="nextTitle">Prochaines échéances</h2><div id="homeAlerts"></div></div>
+  <div class="card"><div class="row spread">
+    <div class="grow"><h2 data-i18n="home_title"></h2><div id="currentCar" class="muted"></div></div>
+    <div style="min-width:200px" class="grow"><label for="homeCar" data-i18n="shown_car"></label><select id="homeCar"></select></div>
+  </div></div>
+  <div class="metrics">
+    <div class="card"><div class="muted" data-i18n="m_km"></div><div class="metric" id="dashKm">—</div><button class="small ghost noprint" id="kmQuickBtn" style="margin-top:6px" data-i18n="update_km"></button></div>
+    <div class="card" id="dashAlertsCard" style="cursor:pointer"><div class="muted" data-i18n="m_alerts"></div><div class="metric" id="dashAlerts">0</div><div class="muted" id="dashAlertsSub"></div></div>
+    <div class="card"><div class="muted" data-i18n="m_fuel"></div><div class="metric" id="dashFuel">—</div><div class="muted">L/100 km</div><div class="muted" id="dashFuelSub"></div></div>
+    <div class="card"><div class="muted" id="dashCostLabel"></div><div class="metric" id="dashCost">0</div><div class="muted" id="dashCostSub"></div></div>
+    <div class="card hidden wide" id="lifeCard" data-goto="fuel" style="cursor:pointer"><div class="muted" id="lifeTitle"></div><div class="metric" id="lifeCost">0</div><div class="muted" id="lifeSub"></div></div>
+  </div>
+  <div id="kmQuick" class="card hidden"><form id="kmForm" class="row">
+    <div class="grow"><label for="kmQuickInput" data-i18n="new_km"></label><input id="kmQuickInput" type="text" class="num" autocomplete="off" inputmode="numeric" required></div>
+    <button data-i18n="save"></button><button type="button" class="secondary" id="kmQuickCancel" data-i18n="cancel"></button>
+  </form></div>
+  <div class="card"><div class="row spread"><h2 data-i18n="next_due"></h2><button class="small secondary" data-goto="alerts" data-i18n="see_all"></button></div><div id="homeAlerts" class="list"></div><p class="hint" id="guideNote" style="margin-top:10px"></p></div>
 </section>
-<section id="cars" class="page hidden">
-<div class="card"><h2 id="carsTitle">Mes véhicules</h2><div id="carList"></div></div>
-<div class="card"><h2 id="addCarTitle">Ajouter / modifier un véhicule</h2>
-<form id="carForm"><input type="hidden" id="carId"><div class="grid">
-<div><label id="makeLabel">Marque et modèle</label><input id="carName" required placeholder="Citroën Berlingo 2018"></div>
-<div><label id="engineLabel">Motorisation</label><input id="carEngine" placeholder="1.6 HDi"></div>
-<div><label id="regLabel">Immatriculation (facultatif)</label><input id="carReg"></div>
-<div><label id="carKmLabel">Kilométrage actuel (km)</label><input id="carKm" type="number" min="0" required></div>
-<div><label id="carDateLabel">Date de relevé</label><input id="carDate" type="date"></div>
-</div><div class="actions"><button id="saveCar">Enregistrer le véhicule</button><button type="button" class="secondary" id="cancelCar">Annuler</button></div></form></div>
+
+<!-- MAINTENANCE -->
+<section id="maintenance" class="page hidden"><div class="two">
+  <div class="card"><h2 id="maintFormTitle" data-i18n="maint_add"></h2>
+  <form id="maintForm" autocomplete="off"><input type="hidden" id="maintId">
+    <div class="grid">
+      <div style="grid-column:1/-1"><label for="part" data-i18n="part"></label><input id="part" list="partsList" required><datalist id="partsList"></datalist><div class="hint" id="partHint"></div></div>
+      <div><label for="brand" data-i18n="brand"></label><input id="brand"></div>
+      <div><label for="maintDate" data-i18n="date"></label><input id="maintDate" type="date" required></div>
+      <div><label for="maintKm" data-i18n="km_at"></label><input id="maintKm" type="text" class="num" autocomplete="off" inputmode="numeric" required></div>
+      <div><label for="partPrice" data-i18n="part_price"></label><input id="partPrice" type="text" class="num" autocomplete="off" inputmode="decimal" placeholder="0"></div>
+      <div><label for="labour" data-i18n="labour"></label><input id="labour" type="text" class="num" autocomplete="off" inputmode="decimal" placeholder="0"></div>
+      <div style="grid-column:1/-1"><label class="inline"><input type="checkbox" id="maintFree"> <span data-i18n="free_label"></span></label></div>
+    </div>
+    <h3 style="margin-top:14px" data-i18n="next_title"></h3>
+    <div class="grid">
+      <div><label for="intKm" data-i18n="int_km"></label><input id="intKm" type="text" class="num" autocomplete="off" inputmode="numeric"></div>
+      <div><label for="intMonths" data-i18n="int_months"></label><input id="intMonths" type="text" class="num" autocomplete="off" inputmode="numeric"></div>
+      <div><label for="nextKm" data-i18n="next_km"></label><input id="nextKm" type="text" class="num" autocomplete="off" inputmode="numeric"></div>
+      <div><label for="nextDate" data-i18n="next_date"></label><input id="nextDate" type="date"></div>
+    </div>
+    <div class="hint" data-i18n="next_hint"></div>
+    <div style="margin-top:12px"><label for="notes" data-i18n="notes"></label><textarea id="notes"></textarea></div>
+    <div class="actions"><button id="saveMaint" data-i18n="save"></button><button type="button" class="secondary" id="cancelMaint" data-i18n="cancel"></button></div>
+  </form></div>
+  <div class="card"><div class="row spread"><h2 data-i18n="history"></h2><button class="small secondary noprint" id="printBtn" data-i18n="print"></button></div>
+    <div class="row noprint" style="margin-bottom:10px"><select id="maintPartFilter" class="searchbox grow" aria-label="Pièce"></select><input id="maintSearch" class="searchbox grow" type="search"></div>
+    <div id="maintTotal" class="muted" style="margin-bottom:8px"></div>
+    <div id="maintList" class="list"></div></div>
+</div></section>
+
+<!-- ALERTS -->
+<section id="alerts" class="page hidden">
+  <div class="card"><div class="row spread"><h2 data-i18n="alerts_title"></h2><button class="small secondary" id="icsBtn" data-i18n="ics_btn"></button></div>
+  <p class="muted" id="alertsExplain" style="margin:0 0 8px"></p>
+  <div class="row" id="alertFilters" style="margin-bottom:10px"><button class="small chip" data-af="all"></button><button class="small chip" data-af="over"></button><button class="small chip" data-af="soon"></button></div>
+  <div class="hint" style="margin-bottom:10px" id="alertsHint"></div>
+  <div id="alertList" class="list"></div></div>
 </section>
-<section id="maintenance" class="page hidden">
-<div class="card"><h2 id="maintTitle">Enregistrer un entretien</h2><form id="maintForm"><input type="hidden" id="maintId">
-<div class="grid">
-<div><label id="partLabel">Pièce / opération (français)</label><input id="part" list="partsList" required placeholder="Filtre à huile"><datalist id="partsList"></datalist></div>
-<div><label id="brandLabel">Marque / référence</label><input id="brand" placeholder="Marque et référence"></div>
-<div><label id="dateLabel">Date</label><input id="maintDate" type="date" required></div>
-<div><label id="maintKmLabel">Kilométrage (km)</label><input id="maintKm" type="number" min="0" required></div>
-<div><label id="partPriceLabel">Prix de la pièce (DA)</label><input id="partPrice" type="number" min="0" step="0.01" value="0"></div>
-<div><label id="labourLabel">Main-d'œuvre (DA)</label><input id="labour" type="number" min="0" step="0.01" value="0"></div>
-<div><label id="nextKmLabel">Prochain entretien à (km, facultatif)</label><input id="nextKm" type="number" min="0"></div>
-<div><label id="nextDateLabel">Prochaine date (facultatif)</label><input id="nextDate" type="date"></div>
-</div><div><label id="notesLabel">Notes</label><textarea id="notes"></textarea></div>
-<div class="actions"><button id="saveMaint">Enregistrer l'entretien</button><button type="button" class="secondary" id="cancelMaint">Annuler</button></div></form></div>
-<div class="card"><h2 id="historyTitle">Historique des entretiens</h2><div id="maintList"></div></div>
-</section>
-<section id="alerts" class="page hidden"><div class="card"><h2 id="alertsTitle">Alertes d'entretien</h2><div id="alertList"></div></div></section>
+
+<!-- FUEL -->
 <section id="fuel" class="page hidden">
-<div class="card"><h2 id="fuelTitle">Suivi du carburant</h2><form id="fuelForm"><div class="grid">
-<div><label id="fuelDateLabel">Date</label><input id="fuelDate" type="date" required></div>
-<div><label id="fuelKmLabel">Kilométrage (km)</label><input id="fuelKm" type="number" min="0" required></div>
-<div><label id="litresLabel">Quantité (litres)</label><input id="litres" type="number" min="0" step="0.01" required></div>
-<div><label id="priceLabel">Prix du litre (DA)</label><input id="litrePrice" type="number" min="0" step="0.01" required></div>
-</div><div class="actions"><button id="saveFuel">Ajouter le plein</button></div></form></div>
-<div class="card"><h2 id="fuelHistoryTitle">Historique carburant</h2><div id="fuelList"></div></div></section>
-<section id="settings" class="page hidden">
-<div class="card"><h2 id="backupTitle">Sauvegarde et transfert</h2><p id="backupInfo">Les données sont enregistrées localement sur cet appareil. Exportez régulièrement une copie JSON et importez-la sur un autre appareil.</p>
-<div class="row"><button id="exportBtn">Exporter la sauvegarde</button><label class="btn secondary" for="importFile" style="cursor:pointer">Importer une sauvegarde</label><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div></div>
-<div class="card"><h2 id="driveTitle">Synchronisation Google Drive</h2><p id="driveInfo">La synchronisation automatique nécessite un identifiant OAuth Client ID créé dans Google Cloud et l'activation de Google Drive API. Le mode hors connexion local reste disponible.</p>
-<div class="grid"><div><label>Google OAuth Client ID</label><input id="clientId" placeholder="xxxx.apps.googleusercontent.com"></div><div><label>État Google Drive</label><input id="driveStatus" readonly value="Non connecté"></div></div>
-<div class="actions"><button id="connectDrive">Connecter Google Drive</button><button class="secondary" id="syncDrive" disabled>Synchroniser maintenant</button><button class="secondary" id="disconnectDrive">Déconnecter</button></div><p class="muted" id="driveNote">Après configuration, AutoCare tente une synchronisation lors du retour d'Internet et périodiquement lorsque l'application est ouverte. Gardez aussi une sauvegarde exportée.</p></div>
-<div class="card"><h2 id="dataTitle">Gestion des données</h2><button class="danger" id="resetBtn">Effacer toutes les données de cet appareil</button></div>
+  <div class="card" id="costCard"><h2 data-i18n="cost_title"></h2>
+    <p class="hint" style="margin-top:-4px" data-i18n="cost_intro"></p>
+    <div class="metrics" id="costMetrics"></div>
+    <form id="costKmForm" class="row" autocomplete="off" style="margin-bottom:12px">
+      <div class="grow"><label for="costKmInput" data-i18n="cost_km_label"></label><input id="costKmInput" type="text" class="num" autocomplete="off" inputmode="numeric" required></div>
+      <button data-i18n="cost_km_btn" style="align-self:flex-end"></button>
+    </form>
+    <div id="rateList" class="list"></div>
+    <h3 style="margin-top:16px" id="rateFormTitle" data-i18n="rate_add"></h3>
+    <form id="rateForm" autocomplete="off"><input type="hidden" id="rateId">
+      <div class="grid">
+        <div><label for="rateStart" data-i18n="rate_start"></label><input id="rateStart" type="text" class="num" autocomplete="off" inputmode="numeric" required><div class="hint" id="rateStartHint"></div></div>
+        <div><label for="rateVal" data-i18n="rate_val"></label><input id="rateVal" type="text" class="num" autocomplete="off" inputmode="decimal" required><button type="button" class="small ghost hidden" id="useMeasured" style="margin-top:6px"></button></div>
+        <div><label for="ratePrice" data-i18n="litre_price"></label><input id="ratePrice" type="text" class="num" autocomplete="off" inputmode="decimal" required></div>
+        <div><label for="rateNote" data-i18n="notes"></label><input id="rateNote"></div>
+      </div>
+      <div class="actions"><button id="saveRate" data-i18n="save"></button><button type="button" class="secondary" id="cancelRate" data-i18n="cancel"></button></div>
+    </form>
+  </div>
+  <div class="two">
+  <div class="card"><h2 id="fuelFormTitle" data-i18n="fuel_add"></h2>
+  <form id="fuelForm" autocomplete="off"><input type="hidden" id="fuelId">
+    <div class="grid">
+      <div><label for="fuelDate" data-i18n="date"></label><input id="fuelDate" type="date" required></div>
+      <div><label for="fuelKm" data-i18n="km_at"></label><input id="fuelKm" type="text" class="num" autocomplete="off" inputmode="numeric" required></div>
+      <div><label for="litres" data-i18n="litres"></label><input id="litres" type="text" class="num" autocomplete="off" inputmode="decimal" required></div>
+      <div><label for="litrePrice" data-i18n="litre_price"></label><input id="litrePrice" type="text" class="num" autocomplete="off" inputmode="decimal" required></div>
+    </div>
+    <div style="margin-top:10px"><label class="inline"><input type="checkbox" id="fullTank" checked> <span data-i18n="full_tank"></span></label><div class="hint" data-i18n="full_hint"></div></div>
+    <div class="actions"><button id="saveFuel" data-i18n="save"></button><button type="button" class="secondary" id="cancelFuel" data-i18n="cancel"></button></div>
+  </form></div>
+  <div class="card"><h2 data-i18n="fuel_history"></h2><div id="fuelStats" class="muted" style="margin-bottom:8px"></div><div id="fuelList" class="list"></div></div>
+</div></section>
+
+<!-- DOCUMENTS -->
+<section id="docs" class="page hidden"><div class="two">
+  <div class="card"><h2 id="docFormTitle" data-i18n="doc_add"></h2>
+  <form id="docForm" autocomplete="off"><input type="hidden" id="docId">
+    <div class="grid">
+      <div><label for="docType" data-i18n="doc_type"></label><select id="docType"></select></div>
+      <div><label for="docLabel" data-i18n="doc_label"></label><input id="docLabel"></div>
+      <div><label for="docStart" data-i18n="doc_start"></label><input id="docStart" type="date"></div>
+      <div><label for="docExpiry" data-i18n="doc_expiry"></label><input id="docExpiry" type="date" required></div>
+      <div><label for="docCost" data-i18n="doc_cost"></label><input id="docCost" type="text" class="num" autocomplete="off" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div style="margin-top:12px"><label for="docNotes" data-i18n="notes"></label><textarea id="docNotes"></textarea></div>
+    <div class="actions"><button id="saveDoc" data-i18n="save"></button><button type="button" class="secondary" id="cancelDoc" data-i18n="cancel"></button></div>
+  </form></div>
+  <div class="card"><h2 data-i18n="doc_list"></h2><div id="docList" class="list"></div></div>
+</div></section>
+
+<!-- CARS -->
+<section id="cars" class="page hidden"><div class="two">
+  <div class="card"><h2 id="carFormTitle" data-i18n="car_add"></h2>
+  <form id="carForm" autocomplete="off"><input type="hidden" id="carId">
+    <div class="grid">
+      <div style="grid-column:1/-1"><label for="carName" data-i18n="car_name"></label><input id="carName" required placeholder="Citroën Berlingo 2018"></div>
+      <div><label for="carEngine" data-i18n="car_engine"></label><input id="carEngine" placeholder="1.6 HDi"></div>
+      <div><label for="carReg" data-i18n="car_reg"></label><input id="carReg"></div>
+      <div><label for="carKm" data-i18n="car_km"></label><input id="carKm" type="text" class="num" autocomplete="off" inputmode="numeric" required></div>
+      <div><label for="carDate" data-i18n="car_date"></label><input id="carDate" type="date"></div>
+    </div>
+    <div class="actions"><button id="saveCar" data-i18n="save"></button><button type="button" class="secondary" id="cancelCar" data-i18n="cancel"></button></div>
+  </form></div>
+  <div class="card"><h2 data-i18n="cars_title"></h2><div id="carPickWrap" class="hidden" style="margin-bottom:10px"><label for="carPick" data-i18n="car_pick_label"></label><select id="carPick"></select></div><div id="carList" class="list"></div></div>
+</div></section>
+
+<!-- BACKUP / TRANSFER -->
+<section id="backup" class="page hidden">
+  <div class="card"><h2 data-i18n="transfer_title"></h2>
+    <p class="muted" data-i18n="transfer_intro"></p>
+    <div id="lastBackup" class="muted" style="margin-bottom:10px"></div>
+    <div class="row">
+      <button id="exportBtn" data-i18n="export_btn"></button>
+      <label class="btn secondary" for="importFile" style="cursor:pointer" data-i18n="import_btn"></label>
+      <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+    </div>
+    <p class="hint" style="margin-top:10px" data-i18n="export_hint"></p>
+    <div style="margin-top:12px"><label class="inline"><input type="checkbox" id="importReplace"> <span data-i18n="import_replace"></span></label><div class="hint" data-i18n="import_replace_hint"></div></div>
+  </div>
+  <div class="card"><h2 data-i18n="howto_title"></h2>
+    <h3 data-i18n="howto_p2c"></h3><ol class="steps" id="stepsP2C"></ol>
+    <h3 style="margin-top:12px" data-i18n="howto_c2p"></h3><ol class="steps" id="stepsC2P"></ol>
+    <p class="hint" data-i18n="howto_note"></p>
+  </div>
+  <div class="card"><h2 data-i18n="settings_title"></h2>
+    <div class="grid">
+      <div><label for="setKm" data-i18n="set_km"></label><input id="setKm" type="text" class="num" autocomplete="off" inputmode="numeric"></div>
+      <div><label for="setDays" data-i18n="set_days"></label><input id="setDays" type="text" class="num" autocomplete="off" inputmode="numeric"></div>
+      <div><label for="setDocDays" data-i18n="set_doc_days"></label><input id="setDocDays" type="text" class="num" autocomplete="off" inputmode="numeric"></div>
+    </div>
+    <div class="actions"><button id="saveSettings" class="secondary" data-i18n="save"></button></div>
+    <p class="muted" id="storageInfo"></p>
+  </div>
+  <div class="card"><h2 data-i18n="data_title"></h2><p class="muted" id="dataCounts"></p><button class="danger" id="resetBtn" data-i18n="reset_btn"></button></div>
 </section>
-</main><footer>AutoCare — données conservées sur votre appareil. Faites des sauvegardes régulières.</footer>
+</main>
+<footer><span data-i18n="footer"></span> · v2.6</footer>
 </div>
-<script>
-const $=id=>document.getElementById(id);
-const today=()=>new Date().toISOString().slice(0,10);
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const defaultData={cars:[{id:"berlingo",name:"Citroën Berlingo 2018",engine:"1.6 HDi",reg:"",km:400000,kmDate:today()}],maintenance:[],fuel:[],parts:["Filtre à huile","Filtre à air","Filtre à carburant","Filtre habitacle","Huile moteur","Plaquettes de frein avant","Plaquettes de frein arrière","Disques de frein","Kit de distribution","Pompe à eau","Courroie accessoires","Silent-blocs de barre stabilisatrice avant","Amortisseurs avant","Amortisseurs arrière","Pneus","Batterie","Liquide de refroidissement","Liquide de frein","Embrayage","Bougies de préchauffage"],activeCar:"berlingo"};
-let data;try{data=JSON.parse(localStorage.getItem("autocare_data"))||defaultData}catch(e){data=defaultData}
-let lang=localStorage.getItem("autocare_lang")||"fr", tokenClient=null, accessToken=null, driveFileId=null;
-const tr={
-fr:{subtitle:"Gestion et suivi de votre véhicule",home:"Accueil",cars:"Mes véhicules",maintenance:"Entretiens",alerts:"Alertes",fuel:"Carburant",settings:"Sauvegarde",homeTitle:"Tableau de bord",choose:"Véhicule affiché",km:"Kilométrage actuel",maint:"Entretiens enregistrés",alert:"Alertes à vérifier",fuelmetric:"Consommation moyenne",next:"Prochaines échéances",carsTitle:"Mes véhicules",addCar:"Ajouter / modifier un véhicule",make:"Marque et modèle",engine:"Motorisation",reg:"Immatriculation (facultatif)",carKm:"Kilométrage actuel (km)",carDate:"Date de relevé",saveCar:"Enregistrer le véhicule",maintTitle:"Enregistrer un entretien",part:"Pièce / opération (français)",brand:"Marque / référence",date:"Date",maintKm:"Kilométrage (km)",partPrice:"Prix de la pièce (DA)",labour:"Main-d'œuvre (DA)",nextKm:"Prochain entretien à (km, facultatif)",nextDate:"Prochaine date (facultatif)",notes:"Notes",history:"Historique des entretiens",alertsTitle:"Alertes d'entretien",fuelTitle:"Suivi du carburant",litres:"Quantité (litres)",price:"Prix du litre (DA)",fuelHistory:"Historique carburant",backup:"Sauvegarde et transfert",backupInfo:"Les données sont enregistrées localement sur cet appareil. Exportez régulièrement une copie JSON et importez-la sur un autre appareil.",drive:"Synchronisation Google Drive",driveInfo:"La synchronisation automatique nécessite un identifiant OAuth Client ID créé dans Google Cloud et l'activation de Google Drive API. Le mode hors connexion local reste disponible.",data:"Gestion des données",saved:"Enregistré sur cet appareil",empty:"Aucun enregistrement.",edit:"Modifier",del:"Supprimer",total:"Total",consumption:"Consommation",cost:"Coût",connect:"Connecter Google Drive",connected:"Connecté",notconnected:"Non connecté",cancel:"Annuler"},
-ar:{subtitle:"إدارة ومتابعة صيانة سيارتك",home:"الرئيسية",cars:"سياراتي",maintenance:"الصيانة",alerts:"التنبيهات",fuel:"الوقود",settings:"النسخ والمزامنة",homeTitle:"لوحة القيادة",choose:"السيارة المعروضة",km:"الكيلومترات الحالية",maint:"عمليات الصيانة المسجلة",alert:"تنبيهات تستحق المتابعة",fuelmetric:"معدل الاستهلاك",next:"المواعيد القادمة",carsTitle:"سياراتي",addCar:"إضافة / تعديل سيارة",make:"العلامة والطراز",engine:"المحرك",reg:"رقم التسجيل (اختياري)",carKm:"الكيلومترات الحالية",carDate:"تاريخ تسجيل العداد",saveCar:"حفظ السيارة",maintTitle:"تسجيل عملية صيانة",part:"القطعة / العملية (بالفرنسية)",brand:"العلامة / المرجع",date:"التاريخ",maintKm:"الكيلومترات",partPrice:"ثمن القطعة (دج)",labour:"أجرة اليد العاملة (دج)",nextKm:"الصيانة القادمة عند (كم، اختياري)",nextDate:"تاريخ الصيانة القادمة (اختياري)",notes:"ملاحظات",history:"سجل الصيانة",alertsTitle:"تنبيهات الصيانة",fuelTitle:"متابعة الوقود",litres:"الكمية (لتر)",price:"سعر اللتر (دج)",fuelHistory:"سجل الوقود",backup:"النسخ الاحتياطي ونقل البيانات",backupInfo:"تحفظ البيانات على هذا الجهاز. صدّر نسخة JSON بانتظام واستوردها على الجهاز الآخر.",drive:"المزامنة مع Google Drive",driveInfo:"تتطلب المزامنة التلقائية إعداد OAuth Client ID وتفعيل Google Drive API من Google Cloud. يبقى العمل المحلي متاحاً دون إنترنت.",data:"إدارة البيانات",saved:"تم الحفظ على هذا الجهاز",empty:"لا توجد بيانات.",edit:"تعديل",del:"حذف",total:"المجموع",consumption:"الاستهلاك",cost:"التكلفة",connect:"ربط Google Drive",connected:"متصل",notconnected:"غير متصل",cancel:"إلغاء"}
-};
-const fields={subtitle:"subtitle",homeTitle:"homeTitle",chooseCarLabel:"choose",kmLabel:"km",maintLabel:"maint",alertLabel:"alert",fuelLabel:"fuelmetric",nextTitle:"next",carsTitle:"carsTitle",addCarTitle:"addCar",makeLabel:"make",engineLabel:"engine",regLabel:"reg",carKmLabel:"carKm",carDateLabel:"carDate",saveCar:"saveCar",maintTitle:"maintTitle",partLabel:"part",brandLabel:"brand",dateLabel:"date",maintKmLabel:"maintKm",partPriceLabel:"partPrice",labourLabel:"labour",nextKmLabel:"nextKm",nextDateLabel:"nextDate",notesLabel:"notes",historyTitle:"history",alertsTitle:"alertsTitle",fuelTitle:"fuelTitle",litresLabel:"litres",priceLabel:"price",fuelHistoryTitle:"fuelHistory",backupTitle:"backup",backupInfo:"backupInfo",driveTitle:"drive",driveInfo:"driveInfo",dataTitle:"data"};
-function save(){localStorage.setItem("autocare_data",JSON.stringify(data));$("saveState").textContent=tr[lang].saved;render()}
-function car(){return data.cars.find(c=>c.id===data.activeCar)||data.cars[0]}
-function money(n){return Number(n||0).toLocaleString(lang==="fr"?"fr-FR":"ar-DZ",{maximumFractionDigits:2})+" DA"}
-function dateFmt(s){return s||"—"}
-function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("language").value=lang;Object.entries(fields).forEach(([id,k])=>{if($(id))$(id).textContent=tr[lang][k]});["home","cars","maintenance","alerts","fuel","settings"].forEach((p,i)=>{$(`nav`).querySelectorAll("button")[i].textContent=tr[lang][p]});$("saveState").textContent=tr[lang].saved;$("connectDrive").textContent=tr[lang].connect;$("cancelCar").textContent=tr[lang].cancel;$("cancelMaint").textContent=tr[lang].cancel;render()}
-function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==p));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p))}
-$("nav").addEventListener("click",e=>{let b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page)});
-$("language").onchange=e=>{lang=e.target.value;localStorage.setItem("autocare_lang",lang);applyLang()};
-function alertsFor(c){let nowKm=Number(c.km||0),nowDate=today();return data.maintenance.filter(m=>m.carId===c.id).filter(m=>(m.nextKm&&nowKm>=Number(m.nextKm)-500)||(m.nextDate&&m.nextDate<=nowDate)).map(m=>({...m,why:m.nextKm&&nowKm>=Number(m.nextKm)-500?"Kilométrage proche / atteint":"Date arrivée / dépassée"}))}
-function render(){let c=car();if(!c)return;$("homeCar").innerHTML=data.cars.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");$("homeCar").value=c.id;$("currentCar").textContent=c.name+" · "+(c.engine||"");$("dashKm").textContent=Number(c.km||0).toLocaleString()+" km";let ms=data.maintenance.filter(m=>m.carId===c.id);$("dashMaint").textContent=ms.length;$("dashAlerts").textContent=alertsFor(c).length;
-let fs=data.fuel.filter(f=>f.carId===c.id).sort((a,b)=>a.km-b.km);let consum=[];for(let i=1;i<fs.length;i++){let d=fs[i].km-fs[i-1].km;if(d>0)consum.push(fs[i].litres/d*100)}$("dashFuel").textContent=consum.length?(consum.reduce((a,b)=>a+b,0)/consum.length).toFixed(1):"—";
-$("homeAlerts").innerHTML=alertRows(alertsFor(c));$("carList").innerHTML=data.cars.length?`<div class="tablewrap"><table><tr><th>Véhicule</th><th>Km</th><th></th></tr>${data.cars.map(x=>`<tr><td>${esc(x.name)}<br><span class="muted">${esc(x.engine||"")}</span></td><td>${Number(x.km).toLocaleString()}</td><td><button class="secondary" onclick="editCar('${x.id}')">${tr[lang].edit}</button> <button class="danger" onclick="delCar('${x.id}')">${tr[lang].del}</button> <button onclick="setCar('${x.id}')">Choisir</button></td></tr>`).join("")}</table></div>`:tr[lang].empty;
-$("maintList").innerHTML=tableMaint(ms);$("alertList").innerHTML=alertRows(alertsFor(c));$("fuelList").innerHTML=tableFuel(fs);
-$("partsList").innerHTML=data.parts.map(p=>`<option value="${esc(p)}">`).join("");}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function alertRows(arr){return arr.length?`<div class="tablewrap"><table><tr><th>Opération</th><th>Échéance</th><th>État</th></tr>${arr.map(m=>`<tr><td>${esc(m.part)}</td><td>${m.nextKm?Number(m.nextKm).toLocaleString()+" km":""} ${m.nextDate||""}</td><td class="warn">${m.why||"À vérifier"}</td></tr>`).join("")}</table></div>`:`<div class="empty">${tr[lang].empty}</div>`}
-function tableMaint(ms){return ms.length?`<div class="tablewrap"><table><tr><th>Pièce / opération</th><th>Date / km</th><th>Pièce</th><th>Main-d'œuvre</th><th>Total</th><th></th></tr>${ms.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<tr><td>${esc(m.part)}<br><span class="muted">${esc(m.brand||"")}</span></td><td>${m.date}<br>${Number(m.km).toLocaleString()} km</td><td>${money(m.partPrice)}</td><td>${money(m.labour)}</td><td><b>${money(Number(m.partPrice)+Number(m.labour))}</b></td><td><button class="secondary" onclick="editMaint('${m.id}')">${tr[lang].edit}</button> <button class="danger" onclick="delMaint('${m.id}')">${tr[lang].del}</button></td></tr>`).join("")}</table></div>`:tr[lang].empty}
-function tableFuel(fs){return fs.length?`<div class="tablewrap"><table><tr><th>Date</th><th>Km</th><th>Litres</th><th>Prix/L</th><th>Coût</th><th>Consommation</th><th></th></tr>${fs.map((f,i)=>{let prev=fs[i-1],con=prev&&f.km>prev.km?(f.litres/(f.km-prev.km)*100).toFixed(2)+" L/100 km":"—";return `<tr><td>${f.date}</td><td>${Number(f.km).toLocaleString()}</td><td>${f.litres}</td><td>${money(f.price)}</td><td>${money(f.litres*f.price)}</td><td>${con}</td><td><button class="danger" onclick="delFuel('${f.id}')">${tr[lang].del}</button></td></tr>`}).join("")}</table></div>`:tr[lang].empty}
-$("homeCar").onchange=e=>{data.activeCar=e.target.value;save()};
-$("carForm").onsubmit=e=>{e.preventDefault();let id=$("carId").value||uid(),obj={id,name:$("carName").value.trim(),engine:$("carEngine").value.trim(),reg:$("carReg").value.trim(),km:Number($("carKm").value),kmDate:$("carDate").value||today()};let i=data.cars.findIndex(c=>c.id===id);if(i>=0)data.cars[i]=obj;else data.cars.push(obj);data.activeCar=id;e.target.reset();$("carId").value="";save()};
-function editCar(id){let c=data.cars.find(x=>x.id===id);$("carId").value=id;$("carName").value=c.name;$("carEngine").value=c.engine;$("carReg").value=c.reg;$("carKm").value=c.km;$("carDate").value=c.kmDate;showPage("cars")}
-function delCar(id){if(data.cars.length<2)return alert("Conservez au moins un véhicule.");if(confirm("Supprimer ce véhicule et ses données associées ?")){data.cars=data.cars.filter(c=>c.id!==id);data.maintenance=data.maintenance.filter(m=>m.carId!==id);data.fuel=data.fuel.filter(f=>f.carId!==id);data.activeCar=data.cars[0].id;save()}}
-function setCar(id){data.activeCar=id;save();showPage("home")}
-$("cancelCar").onclick=()=>{$("carForm").reset();$("carId").value=""};
-$("maintForm").onsubmit=e=>{e.preventDefault();let id=$("maintId").value||uid(),part=$("part").value.trim();if(part&&!data.parts.some(p=>p.toLowerCase()===part.toLowerCase()))data.parts.push(part);let obj={id,carId:car().id,part,brand:$("brand").value,date:$("maintDate").value,km:Number($("maintKm").value),partPrice:Number($("partPrice").value||0),labour:Number($("labour").value||0),nextKm:$("nextKm").value?Number($("nextKm").value):null,nextDate:$("nextDate").value||null,notes:$("notes").value};let i=data.maintenance.findIndex(m=>m.id===id);if(i>=0)data.maintenance[i]=obj;else data.maintenance.push(obj);e.target.reset();$("maintId").value="";save()};
-function editMaint(id){let m=data.maintenance.find(x=>x.id===id);$("maintId").value=id;for(let [k,id2] of Object.entries({part:"part",brand:"brand",date:"maintDate",km:"maintKm",partPrice:"partPrice",labour:"labour",nextKm:"nextKm",nextDate:"nextDate",notes:"notes"}))$(id2).value=m[k]??"";showPage("maintenance")}
-function delMaint(id){if(confirm("Supprimer cet entretien ?")){data.maintenance=data.maintenance.filter(m=>m.id!==id);save()}}
-$("cancelMaint").onclick=()=>{$("maintForm").reset();$("maintId").value=""};
-$("fuelForm").onsubmit=e=>{e.preventDefault();data.fuel.push({id:uid(),carId:car().id,date:$("fuelDate").value,km:Number($("fuelKm").value),litres:Number($("litres").value),price:Number($("litrePrice").value)});let c=car();if(Number($("fuelKm").value)>c.km)c.km=Number($("fuelKm").value);e.target.reset();save()};
-function delFuel(id){if(confirm("Supprimer ce plein ?")){data.fuel=data.fuel.filter(f=>f.id!==id);save()}}
-$("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="AutoCare-sauvegarde-"+today()+".json";a.click();URL.revokeObjectURL(a.href)};
-$("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.cars)||!Array.isArray(d.maintenance)||!Array.isArray(d.fuel))throw Error();if(confirm("Remplacer les données actuelles par cette sauvegarde ?")){data=d;save()}}catch(err){alert("Fichier de sauvegarde invalide.")}e.target.value=""};
-$("resetBtn").onclick=()=>{if(confirm("Effacer définitivement toutes les données AutoCare de cet appareil ?")){localStorage.removeItem("autocare_data");data=JSON.parse(JSON.stringify(defaultData));save()}};
-// Google Drive optional OAuth sync. Requires a Google Cloud OAuth Web Client ID and Drive API.
-function setDriveStatus(s){$("driveStatus").value=s;$("syncDrive").disabled=!accessToken}
-$("connectDrive").onclick=()=>{let id=$("clientId").value.trim();if(!id){alert("Saisissez d'abord votre OAuth Client ID Google.");return}localStorage.setItem("autocare_client_id",id);if(!window.google?.accounts?.oauth2){alert("Le service Google Identity n'est pas chargé. Connectez Internet puis rechargez la page.");return}
-tokenClient=google.accounts.oauth2.initTokenClient({client_id:id,scope:"https://www.googleapis.com/auth/drive.appdata",callback:async r=>{if(r.error){setDriveStatus("Erreur de connexion");return}accessToken=r.access_token;setDriveStatus(tr[lang].connected);await driveSync()}});tokenClient.requestAccessToken({prompt:"consent"})};
-async function driveSync(){if(!accessToken)return;try{let q=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,modifiedTime)",{headers:{Authorization:"Bearer "+accessToken}});if(!q.ok)throw Error("Drive "+q.status);let j=await q.json(),file=j.files?.find(f=>f.name==="autocare-data.json");let body=JSON.stringify(data);if(file){driveFileId=file.id;let r=await fetch("https://www.googleapis.com/upload/drive/v3/files/"+driveFileId+"?uploadType=media",{method:"PATCH",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body});if(!r.ok)throw Error("Upload "+r.status)}else{let meta=await fetch("https://www.googleapis.com/drive/v3/files",{method:"POST",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body:JSON.stringify({name:"autocare-data.json",parents:["appDataFolder"]})});if(!meta.ok)throw Error("Create "+meta.status);let f=await meta.json();driveFileId=f.id;let r=await fetch("https://www.googleapis.com/upload/drive/v3/files/"+driveFileId+"?uploadType=media",{method:"PATCH",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body});if(!r.ok)throw Error("Upload "+r.status)}setDriveStatus(tr[lang].connected+" · synchronisé");}catch(e){setDriveStatus("Erreur : "+e.message)}}
-$("syncDrive").onclick=driveSync;$("disconnectDrive").onclick=()=>{if(accessToken&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(accessToken);accessToken=null;tokenClient=null;setDriveStatus(tr[lang].notconnected)};
-window.addEventListener("online",()=>{if(accessToken)driveSync()});setInterval(()=>{if(accessToken&&navigator.onLine)driveSync()},5*60*1000);
-$("clientId").value=localStorage.getItem("autocare_client_id")||"";
-if(!document.querySelector('script[data-google]')){let s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.defer=true;s.dataset.google="1";document.head.appendChild(s)}
-$("carDate").value=today();$("maintDate").value=today();$("fuelDate").value=today();applyLang();render();
-</script>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-}
-</script>
-</body></html>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
