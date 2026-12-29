@@ -4,7 +4,7 @@
 'use strict';
 
 /* Identifiant client Google (se termine par .apps.googleusercontent.com). Ce n'est pas un mot de passe. */
-const GOOGLE_CLIENT_ID = '';
+const GOOGLE_CLIENT_ID = '171678242049-brd0v1lsuttjm143i497hnjpni8scbj8.apps.googleusercontent.com';
 
 const SYNC_KEY = 'autocare_sync', TOKEN_KEY = 'autocare_gtoken', OAUTH_KEY = 'autocare_oauth';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
