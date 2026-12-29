@@ -1,7 +1,7 @@
 // AutoCare service worker. Change VERSION each time the app files change,
 // so phones and computers pick up the new version.
-const VERSION = 'autocare-v2.6.0';
-const CORE = ['./', './index.html', './app.js', './manifest.webmanifest',
+const VERSION = 'autocare-v2.7.0';
+const CORE = ['./', './index.html', './app.js', './sync.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-192.png', './icons/icon-maskable-512.png'];
 

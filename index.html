@@ -126,7 +126,8 @@ footer{text-align:center;color:var(--muted);padding:16px 16px 24px;font-size:13p
 <header>
   <div class="hwrap">
     <div><h1>🚗 AutoCare</h1><small data-i18n="subtitle"></small></div>
-    <select id="language" aria-label="Langue / اللغة"><option value="ar">العربية</option><option value="fr">Français</option></select>
+    <div class="row" style="flex-wrap:nowrap"><button id="syncPill" class="small secondary hidden" aria-label="Google Drive"></button>
+    <select id="language" aria-label="Langue / اللغة"><option value="ar">العربية</option><option value="fr">Français</option></select></div>
   </div>
 </header>
 
@@ -142,6 +143,7 @@ footer{text-align:center;color:var(--muted);padding:16px 16px 24px;font-size:13p
 
 <div class="wrap">
 <div id="updateBanner" class="banner info hidden"><span data-i18n="update_ready"></span><button class="small" id="updateBtn" data-i18n="update_btn"></button></div>
+<div id="syncBanner" class="banner info hidden"><span data-i18n="sy_s_tap"></span><button class="small" id="syncBannerBtn" data-i18n="sy_now"></button></div>
 <div id="backupBanner" class="banner warn hidden"><span id="backupBannerText"></span><button class="small secondary" data-goto="backup" data-i18n="backup_now"></button></div>
 <div id="printHead" class="hidden"><h2>AutoCare — <span id="printCar"></span></h2></div>
 
@@ -276,6 +278,19 @@ footer{text-align:center;color:var(--muted);padding:16px 16px 24px;font-size:13p
 
 <!-- BACKUP / TRANSFER -->
 <section id="backup" class="page hidden">
+  <div class="card"><h2>☁️ <span data-i18n="sy_title"></span></h2>
+    <p class="muted" data-i18n="sy_intro"></p>
+    <p class="muted hidden" id="syncHttps" data-i18n="sy_https"></p>
+    <div id="syncStatus" class="muted" style="font-weight:600"></div>
+    <div id="syncSetup" class="hidden" style="margin-top:12px">
+      <h3 data-i18n="sy_setup"></h3>
+      <div class="hint" data-i18n="sy_origin"></div><div class="row"><code id="syncOrigin" dir="ltr" style="overflow-wrap:anywhere"></code><button class="small secondary" data-copy="syncOrigin" data-i18n="sy_copy"></button></div>
+      <div class="hint" data-i18n="sy_redirect"></div><div class="row"><code id="syncRedirect" dir="ltr" style="overflow-wrap:anywhere"></code><button class="small secondary" data-copy="syncRedirect" data-i18n="sy_copy"></button></div>
+      <div style="margin-top:12px"><label for="syncId" data-i18n="sy_id"></label><input id="syncId" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="….apps.googleusercontent.com"></div>
+      <div class="actions"><button id="syncIdSave" class="secondary" data-i18n="sy_id_save"></button></div>
+    </div>
+    <div class="actions"><button id="syncConnect" class="hidden" data-i18n="sy_connect"></button><button id="syncNow" class="hidden" data-i18n="sy_now"></button><button id="syncOff" class="ghost hidden" data-i18n="sy_off"></button></div>
+  </div>
   <div class="card"><h2 data-i18n="transfer_title"></h2>
     <p class="muted" data-i18n="transfer_intro"></p>
     <div id="lastBackup" class="muted" style="margin-bottom:10px"></div>
@@ -304,9 +319,10 @@ footer{text-align:center;color:var(--muted);padding:16px 16px 24px;font-size:13p
   <div class="card"><h2 data-i18n="data_title"></h2><p class="muted" id="dataCounts"></p><button class="danger" id="resetBtn" data-i18n="reset_btn"></button></div>
 </section>
 </main>
-<footer><span data-i18n="footer"></span> · v2.6</footer>
+<footer><span data-i18n="footer"></span> · v2.7</footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

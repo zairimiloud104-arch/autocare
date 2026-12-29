@@ -265,7 +265,7 @@ function normalize(raw) {
   const d = defaultData();
   d.cars = raw.cars.filter(c => c && ID_RE.test(c.id)).map(c => ({
     id: c.id, name: str(c.name, 120) || 'Véhicule', engine: str(c.engine, 80), reg: str(c.reg, 40),
-    km: numOr(c.km), kmDate: dateOr(c.kmDate, today()), updatedAt: ts(c.updatedAt)
+    km: numOr(c.km), kmDate: dateOr(c.kmDate, today()), kmFix: numOr(c.kmFix), updatedAt: ts(c.updatedAt)
   }));
   if (!d.cars.length) throw new Error('invalid');
   const carIds = new Set(d.cars.map(c => c.id));
@@ -307,10 +307,13 @@ function persist(changed = true) {
   if (changed) data.lastChange = now();
   try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
   catch (e) { alert('Stockage plein / التخزين ممتلئ'); }
+  if (changed && window.onDataChanged) window.onDataChanged();
 }
 function commit(msg) { persist(true); render(); if (msg) toast(msg); requestPersistentStorage(); }
 const car = () => data.cars.find(c => c.id === data.activeCar) || data.cars[0];
 function bumpKm(c, km, date) { if (km > c.km) { c.km = km; c.kmDate = date || today(); c.updatedAt = now(); } }
+/* Compteur saisi à la main : une baisse est une correction, elle doit l'emporter lors des fusions. */
+function setKm(c, km) { if (km < c.km) c.kmFix = now(); c.km = km; c.kmDate = today(); c.updatedAt = now(); }
 function markDeleted(id) { data.deleted[id] = now(); }
 
 /* ---------- fusion de deux sauvegardes ---------- */
@@ -336,7 +339,7 @@ function adoptOrphans(local, incoming) {
 }
 function mergeInto(local, incoming) {
   adoptOrphans(local, incoming);
-  const before = new Map();
+  const before = new Map(), mineCars = new Map(local.cars.map(c => [c.id, { ...c }]));
   for (const coll of ['cars', ...RECS]) for (const r of local[coll]) before.set(coll + ':' + r.id, r.updatedAt);
   const deleted = { ...local.deleted };
   for (const [k, v] of Object.entries(incoming.deleted)) deleted[k] = Math.max(deleted[k] || 0, v);
@@ -352,8 +355,11 @@ function mergeInto(local, incoming) {
   const carIds = new Set(local.cars.map(c => c.id));
   for (const coll of ['maintenance', 'fuel', 'documents', 'fuelRates']) local[coll] = local[coll].filter(r => carIds.has(r.carId));
   for (const c of local.cars) { // le compteur garde la plus grande valeur connue
-    const other = incoming.cars.find(x => x.id === c.id);
-    if (other && other.km > c.km) { c.km = other.km; c.kmDate = other.kmDate; }
+    // (sauf si le compteur a été corrigé à la baisse : la dernière correction l'emporte)
+    const seen = [mineCars.get(c.id), incoming.cars.find(x => x.id === c.id)].filter(Boolean);
+    const fix = Math.max(...seen.map(x => x.kmFix || 0)), ok = seen.filter(x => (x.kmFix || 0) === fix);
+    const best = ok.reduce((a, b) => b.km > a.km || (b.km === a.km && b.kmDate > a.kmDate) ? b : a);
+    c.km = best.km; c.kmDate = best.kmDate; c.kmFix = fix;
   }
   local.deleted = deleted;
   local.parts = [...new Set([...local.parts, ...incoming.parts])];
@@ -613,10 +619,11 @@ function renderBackup() {
   setN('setKm', data.settings.alertKm); setN('setDays', data.settings.alertDays); setN('setDocDays', data.settings.docDays);
   $('dataCounts').textContent = t('counts', { c: data.cars.length, m: data.maintenance.length, f: data.fuel.length, d: data.documents.length });
   const hasData = data.maintenance.length + data.fuel.length + data.documents.length > 0;
-  const changedSince = data.lastChange && (!data.lastExport || data.lastChange > data.lastExport);
+  const safe = Math.max(data.lastExport || 0, window.lastSyncAt || 0); // copie exportée ou synchronisée
+  const changedSince = data.lastChange && data.lastChange > safe;
   let msg = '';
-  if (hasData && !data.lastExport) msg = t('backup_warn_never');
-  else if (hasData && changedSince) { const n = Math.floor((now() - data.lastExport) / 86400000); if (n >= 14) msg = t('backup_warn_old', { n }); }
+  if (hasData && !safe) msg = t('backup_warn_never');
+  else if (hasData && changedSince) { const n = Math.floor((now() - safe) / 86400000); if (n >= 14) msg = t('backup_warn_old', { n }); }
   $('backupBanner').classList.toggle('hidden', !msg);
   $('backupBannerText').textContent = msg;
 }
@@ -682,7 +689,7 @@ $('kmForm').onsubmit = e => {
   e.preventDefault(); const c = car(), km = getN('kmQuickInput') ?? 0;
   if (km < c.km && !confirm(t('km_lower', { k: num(c.km) }))) return;
   if (!kmOk(c, km)) return;
-  c.km = km; c.kmDate = today(); c.updatedAt = now(); $('kmQuick').classList.add('hidden'); commit(t('km_updated'));
+  setKm(c, km); $('kmQuick').classList.add('hidden'); commit(t('km_updated'));
 };
 
 /* ---------- entretien ---------- */
@@ -806,7 +813,7 @@ $('costKmForm').onsubmit = e => {
   if (km === null) return;
   if (km < c.km && !confirm(t('km_lower', { k: num(c.km) }))) return;
   if (!kmOk(c, km)) return;
-  c.km = km; c.kmDate = today(); c.updatedAt = now(); commit(t('km_updated')); setN('costKmInput', c.km);
+  setKm(c, km); commit(t('km_updated')); setN('costKmInput', c.km);
 };
 $('useMeasured').onclick = () => setN('rateVal', $('useMeasured').dataset.v);
 $('rateForm').onsubmit = e => {
@@ -869,6 +876,7 @@ $('carForm').onsubmit = e => {
   if (!obj.reg && others.some(c => !c.reg && normText(c.name) === normText(obj.name) && normText(c.engine) === normText(obj.engine))) return alert(t('car_dup_name'));
   const prevCar = data.cars.find(c => c.id === id);
   if (prevCar && !kmOk(prevCar, obj.km)) return;
+  obj.kmFix = prevCar ? (obj.km < prevCar.km ? now() : prevCar.kmFix || 0) : 0;
   data.cars = data.cars.filter(c => c.id !== id).concat(obj);
   if (!$('carId').value) data.activeCar = id;
   resetCar(); commit(t('saved'));
@@ -906,7 +914,7 @@ $('importFile').onchange = async e => {
   }
 };
 $('saveSettings').onclick = () => { data.settings.alertKm = numOr(getN('setKm'), 1000); data.settings.alertDays = numOr(getN('setDays'), 30); data.settings.docDays = numOr(getN('setDocDays'), 7); commit(t('saved')); };
-$('resetBtn').onclick = () => { if (confirm(t('c_reset'))) { data = defaultData(); localStorage.removeItem(STORE_KEY); persist(false); render(); toast(t('deleted')); } };
+$('resetBtn').onclick = () => { if (confirm(t('c_reset'))) { data = defaultData(); localStorage.removeItem(STORE_KEY); persist(false); if (window.onDataReset) window.onDataReset(); render(); toast(t('deleted')); } };
 
 function icsEscape(s) { return String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\r?\n/g, '\\n'); }
 $('icsBtn').onclick = () => {
